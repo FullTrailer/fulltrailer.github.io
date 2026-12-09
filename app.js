@@ -5,84 +5,64 @@
   if (!A || typeof A.mount !== "function") return; // the <noscript> content is the fallback
   var G = A.gui, h = A.React.createElement, React = A.React;
 
-  // Places, WGS84 (lat, lon). Cities: GeoNames cities1000. Terminals / refineries: GeoNames MX (OILT / OILR / PPLX).
-  var PLACES = {
-    // Zonas de respuesta (Estado de México: its capital, Toluca)
-    "Estado de México": [19.28786, -99.65324],
-    "Culiacán (Sinaloa)": [24.80209, -107.39421],
-    "Villahermosa (Tabasco)": [17.98625, -92.93928],
-    "Puebla": [19.04778, -98.20723],
-    "Mérida (Yucatán)": [20.967, -89.62318],
-    "Zacatecas": [22.76843, -102.58141],
-    "Córdoba": [18.8842, -96.92559],
-    "Veracruz (base propia)": [19.18095, -96.1429],
-    "Guadalajara (Jalisco)": [20.67738, -103.34749],
-    "Monterrey (Nuevo León)": [25.68435, -100.31721],
-    "San Luis Potosí": [22.15234, -100.97135],
-    "Aguascalientes": [21.88262, -102.2843],
-    "Ciudad Valles": [21.99631, -99.01093],
-    "Cancún": [21.17429, -86.84656],
-    // Route endpoints
-    "Dos Bocas": [18.43399, -93.17739],
-    "Villahermosa": [17.98625, -92.93928],
-    "Lázaro Cárdenas": [17.96256, -102.19887],
-    "Uruapan": [19.41677, -102.05842],
-    "Zamora": [19.98404, -102.28634],
-    "Tula": [20.04282, -99.27982],
-    "Toluca": [19.28786, -99.65324],
-    "18 de Marzo": [19.46497, -99.20252],
-    "Irapuato": [20.671, -101.35577],
-    "Cuernavaca": [18.9261, -99.23075],
-    "Manzanillo": [19.11695, -104.34214],
-    "Colima": [19.24473, -103.7127],
-    "Cadereyta": [25.59051, -100.00095],
-    "Nuevo Laredo": [27.47629, -99.51639],
-    "Reynosa": [26.08005, -98.28456],
-    "Guaymas": [27.91989, -110.89888],
-    "Ciudad Obregón": [27.48642, -109.94079],
-    "Querétaro": [20.58806, -100.38806],
-    "Celaya": [20.52181, -100.81399],
-    "Rosarito": [32.36044, -117.04645],
-    "Tijuana": [32.5027, -117.00371],
-    "Morelia": [19.70078, -101.18443],
-  };
+  // Data lives in .me (the this.me kernel inside all.this 3.0.0): one branch, zonas, with every zona de
+  // respuesta and its WGS84 position (lat, lon). Cities: GeoNames cities1000. Terminals / refineries: GeoNames MX.
+  var me = A.me.default();
+  // Zonas de respuesta (Estado de México: its capital, Toluca)
+  me.zonas["Estado de México"].lat(19.28786);        me.zonas["Estado de México"].lon(-99.65324);
+  me.zonas["Culiacán (Sinaloa)"].lat(24.80209);      me.zonas["Culiacán (Sinaloa)"].lon(-107.39421);
+  me.zonas["Villahermosa (Tabasco)"].lat(17.98625);  me.zonas["Villahermosa (Tabasco)"].lon(-92.93928);
+  me.zonas["Puebla"].lat(19.04778);                  me.zonas["Puebla"].lon(-98.20723);
+  me.zonas["Mérida (Yucatán)"].lat(20.967);          me.zonas["Mérida (Yucatán)"].lon(-89.62318);
+  me.zonas["Zacatecas"].lat(22.76843);               me.zonas["Zacatecas"].lon(-102.58141);
+  me.zonas["Córdoba"].lat(18.8842);                  me.zonas["Córdoba"].lon(-96.92559);
+  me.zonas["Veracruz (base propia)"].lat(19.18095);  me.zonas["Veracruz (base propia)"].lon(-96.1429);
+  me.zonas["Guadalajara (Jalisco)"].lat(20.67738);   me.zonas["Guadalajara (Jalisco)"].lon(-103.34749);
+  me.zonas["Monterrey (Nuevo León)"].lat(25.68435);  me.zonas["Monterrey (Nuevo León)"].lon(-100.31721);
+  me.zonas["San Luis Potosí"].lat(22.15234);         me.zonas["San Luis Potosí"].lon(-100.97135);
+  me.zonas["Aguascalientes"].lat(21.88262);          me.zonas["Aguascalientes"].lon(-102.2843);
+  me.zonas["Ciudad Valles"].lat(21.99631);           me.zonas["Ciudad Valles"].lon(-99.01093);
+  me.zonas["Cancún"].lat(21.17429);                  me.zonas["Cancún"].lon(-86.84656);
+  // From the routes (Villahermosa is "Villahermosa (Tabasco)" above)
+  me.zonas["Dos Bocas"].lat(18.43399);               me.zonas["Dos Bocas"].lon(-93.17739);
+  me.zonas["Lázaro Cárdenas"].lat(17.96256);         me.zonas["Lázaro Cárdenas"].lon(-102.19887);
+  me.zonas["Uruapan"].lat(19.41677);                 me.zonas["Uruapan"].lon(-102.05842);
+  me.zonas["Zamora"].lat(19.98404);                  me.zonas["Zamora"].lon(-102.28634);
+  me.zonas["Tula"].lat(20.04282);                    me.zonas["Tula"].lon(-99.27982);
+  me.zonas["Toluca"].lat(19.28786);                  me.zonas["Toluca"].lon(-99.65324);
+  me.zonas["18 de Marzo"].lat(19.46497);             me.zonas["18 de Marzo"].lon(-99.20252);
+  me.zonas["Irapuato"].lat(20.671);                  me.zonas["Irapuato"].lon(-101.35577);
+  me.zonas["Cuernavaca"].lat(18.9261);               me.zonas["Cuernavaca"].lon(-99.23075);
+  me.zonas["Manzanillo"].lat(19.11695);              me.zonas["Manzanillo"].lon(-104.34214);
+  me.zonas["Colima"].lat(19.24473);                  me.zonas["Colima"].lon(-103.7127);
+  me.zonas["Cadereyta"].lat(25.59051);               me.zonas["Cadereyta"].lon(-100.00095);
+  me.zonas["Nuevo Laredo"].lat(27.47629);            me.zonas["Nuevo Laredo"].lon(-99.51639);
+  me.zonas["Reynosa"].lat(26.08005);                 me.zonas["Reynosa"].lon(-98.28456);
+  me.zonas["Guaymas"].lat(27.91989);                 me.zonas["Guaymas"].lon(-110.89888);
+  me.zonas["Ciudad Obregón"].lat(27.48642);          me.zonas["Ciudad Obregón"].lon(-109.94079);
+  me.zonas["Querétaro"].lat(20.58806);               me.zonas["Querétaro"].lon(-100.38806);
+  me.zonas["Celaya"].lat(20.52181);                  me.zonas["Celaya"].lon(-100.81399);
+  me.zonas["Rosarito"].lat(32.36044);                me.zonas["Rosarito"].lon(-117.04645);
+  me.zonas["Tijuana"].lat(32.5027);                  me.zonas["Tijuana"].lon(-117.00371);
+  me.zonas["Morelia"].lat(19.70078);                 me.zonas["Morelia"].lon(-101.18443);
 
-  var ZONES = [
-    "Estado de México", "Culiacán (Sinaloa)", "Villahermosa (Tabasco)", "Puebla", "Mérida (Yucatán)", "Zacatecas",
-    "Córdoba", "Veracruz (base propia)", "Guadalajara (Jalisco)", "Monterrey (Nuevo León)", "San Luis Potosí",
-    "Aguascalientes", "Ciudad Valles", "Cancún",
-  ];
+  // Read back from .me: the transform selector x => x.lat returns { zone name: lat } in definition order.
+  function readZonas() {
+    var lats = me("zonas[x => x.lat]");
+    var lons = me("zonas[x => x.lon]");
+    return Object.keys(lats).map(function (name) { return { name: name, lat: lats[name], lon: lons[name] }; });
+  }
+  var ZONAS = readZonas();
 
-  // Each route: name + the segments drawn for it (a route with two destinations has two segments).
-  var ROUTES = [
-    { name: "Dos Bocas – Villahermosa", legs: [["Dos Bocas", "Villahermosa"]] },
-    { name: "Lázaro Cárdenas – Uruapan / Zamora", legs: [["Lázaro Cárdenas", "Uruapan"], ["Lázaro Cárdenas", "Zamora"]] },
-    // curve: sideways bend as a fraction of the leg length, signed (side of the direction of travel).
-    // The two pairs that share a corridor bend to opposite sides so each line can be hovered / tapped.
-    { name: "Tula – Toluca", legs: [["Tula", "Toluca"]], curve: 0.22 },
-    { name: "18 de Marzo – Toluca", legs: [["18 de Marzo", "Toluca"]], curve: -0.22 },
-    { name: "Irapuato – Aguascalientes", legs: [["Irapuato", "Aguascalientes"]] },
-    { name: "18 de Marzo – Cuernavaca", legs: [["18 de Marzo", "Cuernavaca"]], curve: 0.22 },
-    { name: "Manzanillo – Colima", legs: [["Manzanillo", "Colima"]] },
-    { name: "Cadereyta – Nuevo Laredo / Reynosa", legs: [["Cadereyta", "Nuevo Laredo"], ["Cadereyta", "Reynosa"]] },
-    { name: "Guaymas – Ciudad Obregón", legs: [["Guaymas", "Ciudad Obregón"]] },
-    { name: "Querétaro – Celaya", legs: [["Querétaro", "Celaya"]] },
-    { name: "Tula – Cuernavaca", legs: [["Tula", "Cuernavaca"]], curve: -0.22 },
-    { name: "Rosarito – Tijuana", legs: [["Rosarito", "Tijuana"]] },
-    { name: "Morelia – Uruapan", legs: [["Morelia", "Uruapan"]] },
-  ];
-
-  // Label side per place, to keep labels off nearby points and lines.
+  // Label side per zone on desktop, to keep labels off nearby dots. A zone in LABEL_HIDDEN has no label
+  // on the map: its name shows on hover / tap (chip), and in the list below.
   var LABEL_SIDE = {
-    "Estado de México": "left", "Toluca": "bottom", "18 de Marzo": "right", "Tula": "top", "Cuernavaca": "bottom",
-    "Puebla": "top", "Querétaro": "top", "Celaya": "left", "Irapuato": "left", "Morelia": "left",
-    "Uruapan": "bottom", "Zamora": "top", "Lázaro Cárdenas": "bottom", "Manzanillo": "left", "Colima": "right",
-    "Guadalajara (Jalisco)": "left", "Aguascalientes": "top", "Zacatecas": "top", "San Luis Potosí": "bottom",
-    "Ciudad Valles": "right", "Córdoba": "bottom", "Veracruz (base propia)": "right", "Dos Bocas": "top",
-    "Villahermosa (Tabasco)": "bottom", "Villahermosa": "bottom", "Monterrey (Nuevo León)": "left", "Cadereyta": "right",
-    "Nuevo Laredo": "top", "Reynosa": "right", "Guaymas": "left", "Ciudad Obregón": "bottom",
-    "Rosarito": "left", "Tijuana": "top", "Culiacán (Sinaloa)": "left", "Mérida (Yucatán)": "left", "Cancún": "bottom",
+    "Puebla": "top", "Zacatecas": "top", "San Luis Potosí": "top", "Tula": "top", "Nuevo Laredo": "top", "Querétaro": "top", "Tijuana": "top",
+    "Villahermosa (Tabasco)": "bottom", "Córdoba": "bottom", "Cancún": "bottom", "Lázaro Cárdenas": "bottom", "Uruapan": "bottom", "Cuernavaca": "bottom", "Ciudad Obregón": "bottom",
+    "Culiacán (Sinaloa)": "left", "Mérida (Yucatán)": "left", "Guadalajara (Jalisco)": "left", "Monterrey (Nuevo León)": "left", "Aguascalientes": "left", "Zamora": "left", "Irapuato": "left", "Manzanillo": "left", "Guaymas": "left", "Rosarito": "left",
+    "Veracruz (base propia)": "right", "Ciudad Valles": "right", "Dos Bocas": "right", "Cadereyta": "right", "Reynosa": "right",
   };
+  var LABEL_HIDDEN = { "Estado de México": true, "Toluca": true, "18 de Marzo": true, "Celaya": true, "Morelia": true, "Colima": true };
 
   // Mexico basemap, same frame and equirectangular projection as GUI.OpenStreetMap (mexico-basemap.json,
   // built from geo-countries / Natural Earth country outlines).
@@ -165,122 +145,85 @@
     return narrow;
   }
 
-  // Route lines in the map's own pixel space (Veracruz.Port draws its flow edges the same way:
-  // page SVG inside GUI.OpenStreetMap). Hover (mouse) or tap shows the route name in the chip.
-  function RouteLines(p) {
-    var map = G.useOpenStreetMap();
-    var active = p.active, setActive = p.setActive, setPinned = p.setPinned;
-    return h("g", { id: "rutas" }, ROUTES.map(function (r, i) {
-      var on = active === i;
-      var d = r.legs.map(function (leg) {
-        var a = map.project(PLACES[leg[0]][0], PLACES[leg[0]][1]);
-        var b = map.project(PLACES[leg[1]][0], PLACES[leg[1]][1]);
-        var start = "M" + a.x.toFixed(1) + "," + a.y.toFixed(1);
-        if (!r.curve) return start + " L" + b.x.toFixed(1) + "," + b.y.toFixed(1);
-        // Quadratic curve; the control point sits off the midpoint, perpendicular to the leg.
-        // A quadratic curve bends half as far as its control point, so double the requested bend.
-        var dx = b.x - a.x, dy = b.y - a.y;
-        var cx = (a.x + b.x) / 2 - dy * 2 * r.curve;
-        var cy = (a.y + b.y) / 2 + dx * 2 * r.curve;
-        return start + " Q" + cx.toFixed(1) + "," + cy.toFixed(1) + " " + b.x.toFixed(1) + "," + b.y.toFixed(1);
-      }).join(" ");
-      var handlers = {
-        onPointerEnter: function (e) { if (e.pointerType === "mouse") setActive(i); },
-        onPointerLeave: function (e) { if (e.pointerType === "mouse") setActive(null); },
-        onClick: function (e) { e.stopPropagation(); setPinned(function (prev) { return prev === i ? null : i; }); setActive(i); },
-      };
-      return h("g", Object.assign({ key: r.name, "data-route": r.name, style: { cursor: "pointer" } }, handlers),
-        h("path", { d: d, fill: "none", stroke: "transparent", strokeWidth: 16, strokeLinecap: "round", pointerEvents: "stroke" }),
-        h("path", { d: d, fill: "none", stroke: on ? "var(--gui-osm-tone-primary)" : "var(--gui-osm-tone-secondary, var(--gui-osm-label))",
-          strokeOpacity: on ? 1 : 0.75, strokeWidth: on ? 4 : 2.4, strokeLinecap: "round", pointerEvents: "none" },
-          h("title", null, r.name)));
-    }));
+  // Map + list, both drawn from ZONAS (read from .me). active is the zone under the pointer or tapped,
+  // shared so a list item and its dot highlight together.
+  function ZonasSection() {
+    var st = React.useState(null), active = st[0], setActive = st[1];
+    return h(React.Fragment, null,
+      h(ZonesMap, { active: active, setActive: setActive }),
+      h(ZonesList, { active: active, setActive: setActive }));
   }
 
-  function ZonesMap() {
+  function ZonesMap(p) {
     var s1 = React.useState(undefined), basemap = s1[0], setBasemap = s1[1];
-    var s2 = React.useState(null), hover = s2[0], setHover = s2[1];
-    var s3 = React.useState(null), pinned = s3[0], setPinned = s3[1];
-    var s4 = React.useState(null), zone = s4[0], setZone = s4[1];
+    var active = p.active, setActive = p.setActive;
     var narrow = useNarrow();
     React.useEffect(function () { var live = true; loadBasemap().then(function (b) { if (live) setBasemap(b || null); }); return function () { live = false; }; }, []);
-    var shown = hover !== null ? hover : pinned;
-
-    // Endpoint dots for route places that are not already a zone / Cancún point.
-    var zoneSet = {};
-    ZONES.forEach(function (z) { zoneSet[z] = true; });
-    var zoneCoords = {};
-    ZONES.forEach(function (z) { zoneCoords[PLACES[z].join(",")] = true; });
-    // Only the zone / Cancún points carry labels. Route endpoints stay unlabelled so the map reads
-    // on a phone too; the route name shows on hover / tap.
-    var endpoints = [];
-    ROUTES.forEach(function (r) { r.legs.forEach(function (leg) { leg.forEach(function (name) {
-      if (endpoints.indexOf(name) < 0 && !zoneSet[name] && !zoneCoords[PLACES[name].join(",")]) endpoints.push(name);
-    }); }); });
 
     var OSM = G.OpenStreetMap;
-    var markers = [];
-    // One chip, bottom-left: the hovered / tapped route, else (phones) the tapped zone.
-    var chip = shown !== null
-      ? h(OSM.Chip, { key: "chip", position: "bottom-left", label: "Ruta", value: ROUTES[shown].name })
-      : (narrow && zone !== null ? h(OSM.Chip, { key: "chip", position: "bottom-left", label: "Zona", value: zone }) : null);
-    var zoneMarkers = [];
-    endpoints.forEach(function (name) {
-      markers.push(h(G.OpenStreetMapMarker, { key: "e:" + name, lat: PLACES[name][0], lon: PLACES[name][1], size: 7, tone: "secondary",
-        title: name }));
-    });
-    ZONES.forEach(function (name) {
-      var props = { key: "z:" + name, lat: PLACES[name][0], lon: PLACES[name][1], size: 11, tone: "primary", title: name };
-      if (narrow) {
-        props.onClick = function (e) { if (e && e.stopPropagation) e.stopPropagation(); setPinned(null); setHover(null); setZone(function (prev) { return prev === name ? null : name; }); };
-        props.style = { cursor: "pointer" };
-        if (zone === name) props.state = "highlight";
-      } else {
-        props.label = name;
-        props.labelPlacement = LABEL_SIDE[name] || "right";
+    var markers = ZONAS.map(function (z) {
+      var props = { key: "z:" + z.name, lat: z.lat, lon: z.lon, size: 11, tone: "primary", title: z.name,
+        style: { cursor: "pointer" },
+        onClick: function (e) { if (e && e.stopPropagation) e.stopPropagation(); setActive(function (prev) { return prev === z.name ? null : z.name; }); } };
+      if (active === z.name) props.state = "highlight";
+      if (!narrow && !LABEL_HIDDEN[z.name]) {
+        props.label = z.name;
+        props.labelPlacement = LABEL_SIDE[z.name] || "right";
       }
-      zoneMarkers.push(h(G.OpenStreetMapMarker, props));
+      return h(G.OpenStreetMapMarker, props);
     });
-
-    // Phones: a tap on a zone dot selects the zone even where a route line is drawn over the dot.
-    // Capture phase, so it runs before the route's own click.
-    var onTapCapture = function (e) {
-      if (!narrow) return;
-      var best = null, bestD = Infinity;
-      Array.prototype.forEach.call(e.currentTarget.querySelectorAll(".gui-osm-marker--primary"), function (m) {
-        var c = m.querySelector("circle.gui-osm-marker__core");
-        if (!c) return;
-        var r = c.getBoundingClientRect();
-        var d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
-        if (d <= r.width / 2 + 3 && d < bestD) { bestD = d; best = (m.querySelector("title") || {}).textContent; }
-      });
-      if (best === null) return;
-      e.stopPropagation();
-      e.preventDefault();
-      setPinned(null); setHover(null);
-      setZone(function (prev) { return prev === best ? null : best; });
+    // Desktop hover: the marker does not forward pointer events, so read the dot under the pointer here.
+    var hovered = React.useRef(null);
+    var onPointerMove = function (e) {
+      if (e.pointerType !== "mouse") return;
+      var g = e.target.closest && e.target.closest(".gui-osm-marker");
+      var name = g ? ((g.querySelector("title") || {}).textContent || null) : null;
+      if (name === hovered.current) return;
+      var prev = hovered.current;
+      hovered.current = name;
+      if (name !== null) setActive(name);
+      else if (prev !== null) setActive(function (cur) { return cur === prev ? null : cur; });
     };
+    var onPointerLeave = function (e) {
+      if (e.pointerType !== "mouse" || hovered.current === null) return;
+      var prev = hovered.current;
+      hovered.current = null;
+      setActive(function (cur) { return cur === prev ? null : cur; });
+    };
+    // Chip, bottom-left: the zone under the pointer (desktop) or tapped (desktop, list and phones).
+    var chip = active !== null ? h(OSM.Chip, { key: "chip", position: "bottom-left", label: "Zona", value: active }) : null;
 
-    return h(G.Box, { onClickCapture: onTapCapture, "data-gui-node-id": "zonas.mapa", sx: { position: "relative", width: "100%", aspectRatio: (FRAME.width / FRAME.height) + " / 1", border: 1, borderColor: "divider", borderRadius: 1, overflow: "hidden" } },
+    return h(G.Box, { onPointerMove: onPointerMove, onPointerLeave: onPointerLeave, "data-gui-node-id": "zonas.mapa", sx: { position: "relative", width: "100%", aspectRatio: (FRAME.width / FRAME.height) + " / 1", border: 1, borderColor: "divider", borderRadius: 1, overflow: "hidden" } },
       h(OSM, Object.assign({}, FRAME, {
         basemap: basemap || undefined,
         background: "var(--gui-osm-water-area)",
         source: SOURCE,
-        ariaLabel: "Mapa de México con las zonas de respuesta y las rutas de FullTrailer",
+        ariaLabel: "Mapa de México con las zonas de respuesta de FullTrailer",
         attribution: { position: "bottom-right" },
         markerScale: "screen",
         zoomPan: false,
-      }), [
-        // Route lines above the dots, so every route stays hoverable / tappable. On phones a tap is
-        // resolved below (map click): near a zone dot it selects the zone, otherwise the route under it.
-        ].concat(markers, zoneMarkers, [
-        h(RouteLines, { key: "rutas", active: shown, setActive: function (i) { if (i !== null) setZone(null); setHover(i); }, setPinned: setPinned }),
+      }), markers.concat([
         h(OSM.Legend, { key: "legend", position: "top-right", width: 150, hideBelow: 600, items: [
           { id: "zona", label: "Zona de respuesta", tone: "primary", swatch: "dot" },
-          { id: "ruta", label: "Ruta", tone: "secondary", swatch: "line" },
         ] }),
         chip,
       ])));
+  }
+
+  // The v1 list: a grid of names with a divider under each, read from the same .me branch.
+  function ZonesList(p) {
+    var active = p.active, setActive = p.setActive;
+    return h(G.Box, { component: "ul", "data-gui-node-id": "zonas.lista", sx: {
+      listStyle: "none", m: 0, mt: 3, p: 0,
+      display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", md: "1fr 1fr 1fr" }, columnGap: 4,
+    } }, ZONAS.map(function (z) {
+      var on = active === z.name;
+      return h(G.Box, { component: "li", key: z.name, "data-zona": z.name,
+        onPointerEnter: function (e) { if (e.pointerType === "mouse") setActive(z.name); },
+        onPointerLeave: function (e) { if (e.pointerType === "mouse") setActive(function (prev) { return prev === z.name ? null : prev; }); },
+        sx: { py: 1.25, borderBottom: 1, borderColor: on ? "text.primary" : "divider" } },
+        h(G.Typography, { variant: "body1", sx: { fontWeight: on ? 700 : 400 } }, z.name));
+    }));
   }
 
   var spec = N("FullTrailerShell", "page", {}, [
@@ -291,7 +234,7 @@
       ]),
       N("Box", "zonas", { component: "section", sx: { pb: { xs: 6, sm: 8 } } }, [
         N("Typography", "zonas.title", { component: "h2", variant: "h5", sx: { mb: 2 }, children: "Zonas de respuesta" }),
-        N("ZonesMap", "zonas.mapa"),
+        N("ZonasSection", "zonas.contenido"),
       ]),
     ]),
     N("Box", "footer", { component: "footer", sx: { borderTop: 1, borderColor: "divider", py: 3, px: { xs: 2.5, sm: 4 } } }, [
@@ -302,6 +245,6 @@
   ]);
 
   window.__fulltrailerHandle = A.mount(spec, root, {
-    gui: Object.assign({}, G, { registry: Object.assign({}, G.Registry, { FullTrailerShell: FullTrailerShell, ZonesMap: ZonesMap }) }),
+    gui: Object.assign({}, G, { registry: Object.assign({}, G.Registry, { FullTrailerShell: FullTrailerShell, ZonasSection: ZonasSection }) }),
   });
 })();
