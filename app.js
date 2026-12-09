@@ -19,6 +19,20 @@
     "San Luis Potosí",
     "Aguascalientes",
     "Ciudad Valles",
+    "Dos Bocas – Villahermosa",
+    "Lázaro Cárdenas – Uruapan / Zamora",
+    "Tula – Toluca",
+    "18 de Marzo – Toluca",
+    "Irapuato – Aguascalientes",
+    "18 de Marzo – Cuernavaca",
+    "Manzanillo – Colima",
+    "Cadereyta – Nuevo Laredo / Reynosa",
+    "Guaymas – Ciudad Obregón",
+    "Querétaro – Celaya",
+    "Tula – Cuernavaca",
+    "Rosarito – Tijuana",
+    "Morelia – Uruapan",
+    "Cancún",
   ];
 
   var N = function (type, id, props, children) {
