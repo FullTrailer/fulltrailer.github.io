@@ -57,15 +57,17 @@
   var ROUTES = [
     { name: "Dos Bocas – Villahermosa", legs: [["Dos Bocas", "Villahermosa"]] },
     { name: "Lázaro Cárdenas – Uruapan / Zamora", legs: [["Lázaro Cárdenas", "Uruapan"], ["Lázaro Cárdenas", "Zamora"]] },
-    { name: "Tula – Toluca", legs: [["Tula", "Toluca"]] },
-    { name: "18 de Marzo – Toluca", legs: [["18 de Marzo", "Toluca"]] },
+    // curve: sideways bend as a fraction of the leg length, signed (side of the direction of travel).
+    // The two pairs that share a corridor bend to opposite sides so each line can be hovered / tapped.
+    { name: "Tula – Toluca", legs: [["Tula", "Toluca"]], curve: 0.22 },
+    { name: "18 de Marzo – Toluca", legs: [["18 de Marzo", "Toluca"]], curve: -0.22 },
     { name: "Irapuato – Aguascalientes", legs: [["Irapuato", "Aguascalientes"]] },
-    { name: "18 de Marzo – Cuernavaca", legs: [["18 de Marzo", "Cuernavaca"]] },
+    { name: "18 de Marzo – Cuernavaca", legs: [["18 de Marzo", "Cuernavaca"]], curve: 0.22 },
     { name: "Manzanillo – Colima", legs: [["Manzanillo", "Colima"]] },
     { name: "Cadereyta – Nuevo Laredo / Reynosa", legs: [["Cadereyta", "Nuevo Laredo"], ["Cadereyta", "Reynosa"]] },
     { name: "Guaymas – Ciudad Obregón", legs: [["Guaymas", "Ciudad Obregón"]] },
     { name: "Querétaro – Celaya", legs: [["Querétaro", "Celaya"]] },
-    { name: "Tula – Cuernavaca", legs: [["Tula", "Cuernavaca"]] },
+    { name: "Tula – Cuernavaca", legs: [["Tula", "Cuernavaca"]], curve: -0.22 },
     { name: "Rosarito – Tijuana", legs: [["Rosarito", "Tijuana"]] },
     { name: "Morelia – Uruapan", legs: [["Morelia", "Uruapan"]] },
   ];
@@ -73,13 +75,13 @@
   // Label side per place, to keep labels off nearby points and lines.
   var LABEL_SIDE = {
     "Estado de México": "left", "Toluca": "bottom", "18 de Marzo": "right", "Tula": "top", "Cuernavaca": "bottom",
-    "Puebla": "bottom", "Querétaro": "top", "Celaya": "left", "Irapuato": "left", "Morelia": "left",
+    "Puebla": "top", "Querétaro": "top", "Celaya": "left", "Irapuato": "left", "Morelia": "left",
     "Uruapan": "bottom", "Zamora": "top", "Lázaro Cárdenas": "bottom", "Manzanillo": "left", "Colima": "right",
-    "Guadalajara (Jalisco)": "left", "Aguascalientes": "top", "Zacatecas": "left", "San Luis Potosí": "left",
+    "Guadalajara (Jalisco)": "left", "Aguascalientes": "top", "Zacatecas": "top", "San Luis Potosí": "bottom",
     "Ciudad Valles": "right", "Córdoba": "bottom", "Veracruz (base propia)": "right", "Dos Bocas": "top",
     "Villahermosa (Tabasco)": "bottom", "Villahermosa": "bottom", "Monterrey (Nuevo León)": "left", "Cadereyta": "right",
     "Nuevo Laredo": "top", "Reynosa": "right", "Guaymas": "left", "Ciudad Obregón": "bottom",
-    "Rosarito": "left", "Tijuana": "top", "Culiacán (Sinaloa)": "left", "Mérida (Yucatán)": "top", "Cancún": "left",
+    "Rosarito": "left", "Tijuana": "top", "Culiacán (Sinaloa)": "left", "Mérida (Yucatán)": "left", "Cancún": "bottom",
   };
 
   // Mexico basemap, same frame and equirectangular projection as GUI.OpenStreetMap (mexico-basemap.json,
@@ -124,8 +126,43 @@
         TopBar: {
           hideBrand: true,
           elementsLeft: [{ type: "action", props: { element: brand } }],
+          // The person's .me QR at the bar's end: .GUI's own CleakerMark (the badge, and on click Cleaker's panel).
+          elementsRight: [{ type: "action", props: { element: h(CleakerQrMark) } }],
         },
       }, p.children));
+  }
+
+  // CleakerMark, as the .GUI pages place it: the corner comes from the person's stored choice
+  // (readQrMePosition, default top-right), and the panel opens beside the slot for that corner.
+  function CleakerQrMark() {
+    var st = React.useState(function () { return G.readQrMePosition ? G.readQrMePosition(undefined, "top-right") : "top-right"; });
+    var corner = st[0], setCorner = st[1];
+    var slot = typeof G.placeMarks === "function"
+      ? G.placeMarks({ identity: corner, bars: { top: true, left: false }, brand: true }).identity
+      : "top.end";
+    return h(G.CleakerMark, {
+      corner: corner,
+      slot: slot,
+      brand: { label: "FullTrailer" },
+      onMoveTo: function (c) { if (G.writeQrMePosition) G.writeQrMePosition(c); setCorner(c); },
+    });
+  }
+
+  // Narrow screens (phones): the map is small, so zone labels would pile up. Only the dots show, and the
+  // tapped zone's name appears in the chip.
+  var NARROW_QUERY = "(max-width: 599.95px)";
+  function useNarrow() {
+    var st = React.useState(function () { return typeof window.matchMedia === "function" && window.matchMedia(NARROW_QUERY).matches; });
+    var narrow = st[0], setNarrow = st[1];
+    React.useEffect(function () {
+      if (typeof window.matchMedia !== "function") return undefined;
+      var mq = window.matchMedia(NARROW_QUERY);
+      var on = function () { setNarrow(mq.matches); };
+      on();
+      if (mq.addEventListener) mq.addEventListener("change", on); else mq.addListener(on);
+      return function () { if (mq.removeEventListener) mq.removeEventListener("change", on); else mq.removeListener(on); };
+    }, []);
+    return narrow;
   }
 
   // Route lines in the map's own pixel space (Veracruz.Port draws its flow edges the same way:
@@ -138,7 +175,14 @@
       var d = r.legs.map(function (leg) {
         var a = map.project(PLACES[leg[0]][0], PLACES[leg[0]][1]);
         var b = map.project(PLACES[leg[1]][0], PLACES[leg[1]][1]);
-        return "M" + a.x.toFixed(1) + "," + a.y.toFixed(1) + " L" + b.x.toFixed(1) + "," + b.y.toFixed(1);
+        var start = "M" + a.x.toFixed(1) + "," + a.y.toFixed(1);
+        if (!r.curve) return start + " L" + b.x.toFixed(1) + "," + b.y.toFixed(1);
+        // Quadratic curve; the control point sits off the midpoint, perpendicular to the leg.
+        // A quadratic curve bends half as far as its control point, so double the requested bend.
+        var dx = b.x - a.x, dy = b.y - a.y;
+        var cx = (a.x + b.x) / 2 - dy * 2 * r.curve;
+        var cy = (a.y + b.y) / 2 + dx * 2 * r.curve;
+        return start + " Q" + cx.toFixed(1) + "," + cy.toFixed(1) + " " + b.x.toFixed(1) + "," + b.y.toFixed(1);
       }).join(" ");
       var handlers = {
         onPointerEnter: function (e) { if (e.pointerType === "mouse") setActive(i); },
@@ -157,6 +201,8 @@
     var s1 = React.useState(undefined), basemap = s1[0], setBasemap = s1[1];
     var s2 = React.useState(null), hover = s2[0], setHover = s2[1];
     var s3 = React.useState(null), pinned = s3[0], setPinned = s3[1];
+    var s4 = React.useState(null), zone = s4[0], setZone = s4[1];
+    var narrow = useNarrow();
     React.useEffect(function () { var live = true; loadBasemap().then(function (b) { if (live) setBasemap(b || null); }); return function () { live = false; }; }, []);
     var shown = hover !== null ? hover : pinned;
 
@@ -174,16 +220,48 @@
 
     var OSM = G.OpenStreetMap;
     var markers = [];
+    // One chip, bottom-left: the hovered / tapped route, else (phones) the tapped zone.
+    var chip = shown !== null
+      ? h(OSM.Chip, { key: "chip", position: "bottom-left", label: "Ruta", value: ROUTES[shown].name })
+      : (narrow && zone !== null ? h(OSM.Chip, { key: "chip", position: "bottom-left", label: "Zona", value: zone }) : null);
+    var zoneMarkers = [];
     endpoints.forEach(function (name) {
       markers.push(h(G.OpenStreetMapMarker, { key: "e:" + name, lat: PLACES[name][0], lon: PLACES[name][1], size: 7, tone: "secondary",
         title: name }));
     });
     ZONES.forEach(function (name) {
-      markers.push(h(G.OpenStreetMapMarker, { key: "z:" + name, lat: PLACES[name][0], lon: PLACES[name][1], size: 11, tone: "primary",
-        label: name, labelPlacement: LABEL_SIDE[name] || "right" }));
+      var props = { key: "z:" + name, lat: PLACES[name][0], lon: PLACES[name][1], size: 11, tone: "primary", title: name };
+      if (narrow) {
+        props.onClick = function (e) { if (e && e.stopPropagation) e.stopPropagation(); setPinned(null); setHover(null); setZone(function (prev) { return prev === name ? null : name; }); };
+        props.style = { cursor: "pointer" };
+        if (zone === name) props.state = "highlight";
+      } else {
+        props.label = name;
+        props.labelPlacement = LABEL_SIDE[name] || "right";
+      }
+      zoneMarkers.push(h(G.OpenStreetMapMarker, props));
     });
 
-    return h(G.Box, { "data-gui-node-id": "zonas.mapa", sx: { position: "relative", width: "100%", aspectRatio: (FRAME.width / FRAME.height) + " / 1", border: 1, borderColor: "divider", borderRadius: 1, overflow: "hidden" } },
+    // Phones: a tap on a zone dot selects the zone even where a route line is drawn over the dot.
+    // Capture phase, so it runs before the route's own click.
+    var onTapCapture = function (e) {
+      if (!narrow) return;
+      var best = null, bestD = Infinity;
+      Array.prototype.forEach.call(e.currentTarget.querySelectorAll(".gui-osm-marker--primary"), function (m) {
+        var c = m.querySelector("circle.gui-osm-marker__core");
+        if (!c) return;
+        var r = c.getBoundingClientRect();
+        var d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+        if (d <= r.width / 2 + 3 && d < bestD) { bestD = d; best = (m.querySelector("title") || {}).textContent; }
+      });
+      if (best === null) return;
+      e.stopPropagation();
+      e.preventDefault();
+      setPinned(null); setHover(null);
+      setZone(function (prev) { return prev === best ? null : best; });
+    };
+
+    return h(G.Box, { onClickCapture: onTapCapture, "data-gui-node-id": "zonas.mapa", sx: { position: "relative", width: "100%", aspectRatio: (FRAME.width / FRAME.height) + " / 1", border: 1, borderColor: "divider", borderRadius: 1, overflow: "hidden" } },
       h(OSM, Object.assign({}, FRAME, {
         basemap: basemap || undefined,
         background: "var(--gui-osm-water-area)",
@@ -193,14 +271,15 @@
         markerScale: "screen",
         zoomPan: false,
       }), [
-        ].concat(markers, [
-        // Route lines above the markers, so short routes between close cities stay hoverable / tappable.
-        h(RouteLines, { key: "rutas", active: shown, setActive: setHover, setPinned: setPinned }),
+        // Route lines above the dots, so every route stays hoverable / tappable. On phones a tap is
+        // resolved below (map click): near a zone dot it selects the zone, otherwise the route under it.
+        ].concat(markers, zoneMarkers, [
+        h(RouteLines, { key: "rutas", active: shown, setActive: function (i) { if (i !== null) setZone(null); setHover(i); }, setPinned: setPinned }),
         h(OSM.Legend, { key: "legend", position: "top-right", width: 150, hideBelow: 600, items: [
           { id: "zona", label: "Zona de respuesta", tone: "primary", swatch: "dot" },
           { id: "ruta", label: "Ruta", tone: "secondary", swatch: "line" },
         ] }),
-        shown !== null ? h(OSM.Chip, { key: "route", position: "bottom-left", label: "Ruta", value: ROUTES[shown].name }) : null,
+        chip,
       ])));
   }
 
