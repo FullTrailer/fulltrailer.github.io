@@ -103,7 +103,7 @@
     },
       h(G.Box, { component: "img", src: "./fulltrailer-tractor.png", alt: "", "aria-hidden": "true", sx: { height: { xs: 40, sm: 48 }, width: "auto", display: "block", imageRendering: "pixelated" } }),
       h(G.Box, {
-        sx: { display: "inline-flex", alignItems: "center", justifyContent: "flex-start", px: 0, height: { xs: 18, sm: 22 }, mb: { xs: "16px", sm: "19px" }, ml: { xs: "-11px", sm: "-13px" }, boxSizing: "border-box", position: "relative", zIndex: 1 },
+        sx: { display: "inline-flex", alignItems: "center", justifyContent: "flex-start", px: 0, height: { xs: 18, sm: 22 }, mb: { xs: "16px", sm: "19px" }, ml: { xs: "-10px", sm: "-12px" }, boxSizing: "border-box", position: "relative", zIndex: 1 },
       },
         h(G.Typography, { component: "span", sx: { fontFamily: '"Avenir Next Condensed", "Arial Narrow", "Helvetica Neue", sans-serif', fontWeight: 800, fontSize: { xs: "1.45rem", sm: "1.75rem" }, lineHeight: 0.8, letterSpacing: "-0.015em", color: "text.primary", textShadow: "1px 1px 0 rgba(139, 154, 163, 0.55)" } }, "FULLTRAILER")));
     return h(G.Box, { sx: { minHeight: "100vh", display: "flex", flexDirection: "column", bgcolor: "background.default", color: "text.primary" } },
