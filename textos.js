@@ -1,4 +1,4 @@
-// textos.js — FullTrailer landing: every visible text modeled in .me (this.me, from the all.this bundle).
+// textos.js — FullTrailer landing: every visible text modeled in .me (this.me kernel).
 //
 //   me.apps.fulltrailer.textos[<key>].es("…")   the key is the node id in app.js; the same key for every language
 //   me.apps.fulltrailer.textos[<key>].en("…")
@@ -10,9 +10,9 @@
 // language is shown marked by app.js, never filled in with another language.
 // Commands, file names, env variable names, .me paths and place names are not translated.
 (function () {
-  var A = window.AllThis;
-  if (!A || !A.me || typeof A.me.default !== "function") return; // the <noscript> content is the fallback
-  var me = A.me.default();
+  var M = window.Me;
+  if (!M || typeof M.default !== "function") return; // the <noscript> content is the fallback
+  var me = M.default();
   var textos = me.apps.fulltrailer.textos;
   function t(key, es, en, ja) {
     textos[key].es(es);

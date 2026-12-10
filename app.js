@@ -1,9 +1,10 @@
-// app.js — FullTrailer: landing + docs on all.this 3.0.0 (browser bundle, window.AllThis). No build step.
+// app.js — FullTrailer: landing + docs on the latest published this.gui (browser bundle, window.GUI) and this.me (window.Me). No build step.
 (function () {
-  var A = window.AllThis;
+  var G = window.GUI;
   var root = document.getElementById("root");
-  if (!A || typeof A.mount !== "function") return; // the <noscript> content is the fallback
-  var G = A.gui, h = A.React.createElement, React = A.React;
+  if (!G || typeof G.mount !== "function" || !window.React) return; // the <noscript> content is the fallback
+  var A = { mount: G.mount };
+  var h = window.React.createElement, React = window.React;
 
   var N = function (type, id, props, children) {
     var p = Object.assign({}, props || {});
@@ -95,10 +96,13 @@
   // elementsLeft, as a plain <a href>.
   function FullTrailerShell(p) {
     var l = idiomaActual();
-    var brand = h(G.Typography, {
-      component: "a", href: "?lang=" + l, "data-gui-component": "brand", underline: "none",
-      sx: { fontWeight: 700, fontSize: "0.95rem", lineHeight: 1, color: "text.primary", textDecoration: "none", whiteSpace: "nowrap" },
-    }, "FullTrailer");
+    // Brand: the pixel-art tractor (TopBar's own logo height is 28) followed by the name.
+    var brand = h(G.Box, {
+      component: "a", href: "?lang=" + l, "data-gui-component": "brand",
+      sx: { display: "inline-flex", alignItems: "center", gap: "8px", color: "text.primary", textDecoration: "none", whiteSpace: "nowrap", "&:hover": { textDecoration: "none" } },
+    },
+      h(G.Box, { component: "img", src: "./fulltrailer-tractor.png", alt: "", "aria-hidden": "true", sx: { height: 28, width: 28, display: "block", imageRendering: "pixelated" } }),
+      h(G.Typography, { component: "span", sx: { fontWeight: 700, fontSize: "0.95rem", lineHeight: 1, color: "text.primary" } }, "FullTrailer"));
     return h(G.Box, { sx: { minHeight: "100vh", display: "flex", flexDirection: "column", bgcolor: "background.default", color: "text.primary" } },
       h(G.Layout, {
         TopBar: {
