@@ -96,12 +96,12 @@
   // elementsLeft, as a plain <a href>.
   function FullTrailerShell(p) {
     var l = idiomaActual();
-    // Brand: the pixel-art tractor (TopBar's own logo height is 28) followed by the name.
+    // Brand: the pixel-art tractor, cropped to its outline, followed by the name.
     var brand = h(G.Box, {
       component: "a", href: "?lang=" + l, "data-gui-component": "brand",
       sx: { display: "inline-flex", alignItems: "center", gap: "8px", color: "text.primary", textDecoration: "none", whiteSpace: "nowrap", "&:hover": { textDecoration: "none" } },
     },
-      h(G.Box, { component: "img", src: "./fulltrailer-tractor.png", alt: "", "aria-hidden": "true", sx: { height: 28, width: 28, display: "block", imageRendering: "pixelated" } }),
+      h(G.Box, { component: "img", src: "./fulltrailer-tractor.png", alt: "", "aria-hidden": "true", sx: { height: 42, width: "auto", display: "block", imageRendering: "pixelated" } }),
       h(G.Typography, { component: "span", sx: { fontWeight: 700, fontSize: "0.95rem", lineHeight: 1, color: "text.primary" } }, "FullTrailer"));
     return h(G.Box, { sx: { minHeight: "100vh", display: "flex", flexDirection: "column", bgcolor: "background.default", color: "text.primary" } },
       h(G.Layout, {
