@@ -94,10 +94,15 @@
   // TopBar without its own brand: GUI.mount adds no React Router, and the TopBar brand is a
   // router Link. Same pattern as neurons-me.github.io: hideBrand + the page's own brand in
   // elementsLeft, as a plain <a href>.
-  function FullTrailerShell(p) {
+  // The index is "/" or "/index.html"; any other page is a later page.
+  function esIndex() {
+    return /(^\/|\/index\.html)$/.test(window.location.pathname);
+  }
+
+  // Brand: the tractor, with FULLTRAILER beside it as its trailer.
+  function Brand() {
     var l = idiomaActual();
-    // Brand: the tractor, with FULLTRAILER beside it as its trailer.
-    var brand = h(G.Box, {
+    return h(G.Box, {
       component: "a", href: "?lang=" + l, "data-gui-component": "brand",
       sx: { display: "inline-flex", flexDirection: "row", alignItems: "flex-end", gap: "0px", color: "text.primary", textDecoration: "none", whiteSpace: "nowrap", pt: "5px", "&:hover": { textDecoration: "none" } },
     },
@@ -106,11 +111,17 @@
         sx: { display: "inline-flex", alignItems: "center", justifyContent: "flex-start", px: 0, height: { xs: 18, sm: 22 }, mb: { xs: "16px", sm: "19px" }, ml: { xs: "-10px", sm: "-12px" }, boxSizing: "border-box", position: "relative", zIndex: 1 },
       },
         h(G.Typography, { component: "span", sx: { fontFamily: '"Avenir Next Condensed", "Arial Narrow", "Helvetica Neue", sans-serif', fontWeight: 800, fontSize: { xs: "1.45rem", sm: "1.75rem" }, lineHeight: 0.8, letterSpacing: "-0.015em", color: "text.primary", textShadow: "1px 1px 0 rgba(139, 154, 163, 0.55)" } }, "FULLTRAILER")));
+  }
+
+  function FullTrailerShell(p) {
+    var l = idiomaActual();
+    // On the index the brand shows once, in the hero; other pages show it in the TopBar.
+    var isIndex = esIndex();
     return h(G.Box, { sx: { minHeight: "100vh", display: "flex", flexDirection: "column", bgcolor: "background.default", color: "text.primary" } },
       h(G.Layout, {
         TopBar: {
           hideBrand: true,
-          elementsLeft: [{ type: "action", props: { element: brand } }],
+          elementsLeft: isIndex ? [] : [{ type: "action", props: { element: h(Brand) } }],
           // The language pills, then the person's .me QR at the bar's end: .GUI's own CleakerMark (the badge, and on click Cleaker's panel).
           elementsRight: [
             { type: "action", props: { element: h(LangPills, { current: l }) } },
@@ -210,7 +221,16 @@
     N("Box", "main", { component: "main", sx: { flex: 1, width: "100%", maxWidth: 960, mx: "auto", px: { xs: 2.5, sm: 4 }, boxSizing: "border-box" } }, [
 
       // ── Landing ─────────────────────────────────────────────────────────────────────────────────────
-      N("Box", "hero", { component: "section", sx: { pt: { xs: 6, sm: 10 }, pb: { xs: 5, sm: 8 } } }, [
+      esIndex()
+      ? N("Box", "hero", { component: "section", sx: { pt: { xs: 5, sm: 8 }, pb: { xs: 6, sm: 10 }, display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" } }, [
+        N("Typography", "hero.line", { component: "p", color: "text.secondary", sx: { m: 0, mb: { xs: 2.5, sm: 3.5 }, fontSize: { xs: "0.78rem", sm: "0.9rem" }, fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", whiteSpace: "pre-line" }, children: T("hero.line") }),
+        N("Box", "hero.brand", { component: "h1", "data-hero-brand": "true", sx: { m: 0, lineHeight: 0, display: "flex", justifyContent: "center" } }, [N("Brand", "hero.brand.mark", {})]),
+        N("Typography", "hero.text", { variant: "body1", sx: { mt: { xs: 3, sm: 4 }, maxWidth: 640, fontSize: { xs: "1.05rem", sm: "1.25rem" }, lineHeight: 1.6 }, children: T("hero.text") }),
+        N("Box", "hero.links.wrap", { sx: { display: "flex", justifyContent: "center", "& > *": { justifyContent: "center" } } }, [
+          N("NavLinks", "hero.links", { items: LINKS.map(function (k) { return ["#" + k, T("hero.links." + k)]; }) }),
+        ]),
+      ])
+      : N("Box", "hero", { component: "section", sx: { pt: { xs: 6, sm: 10 }, pb: { xs: 5, sm: 8 } } }, [
         N("Typography", "hero.title", { component: "h1", variant: "h2", sx: { fontWeight: 700, letterSpacing: "-0.02em" }, children: T("hero.title") }),
         N("Typography", "hero.line", { variant: "h6", color: "text.secondary", sx: { mt: 1.5, fontWeight: 400 }, children: T("hero.line") }),
         p("hero.text"),
@@ -290,9 +310,15 @@
       section("limites", [
         li("limites.lista", 4),
       ]),
+      esIndex()
+      ? N("Box", "cierre", { component: "section", sx: { borderTop: 1, borderColor: "divider", py: { xs: 6, sm: 9 }, display: "flex", justifyContent: "center", textAlign: "center" } }, [
+        N("Typography", "cierre.line", { component: "p", color: "text.secondary", sx: { m: 0, fontSize: { xs: "0.95rem", sm: "1.15rem" }, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", whiteSpace: "pre-line", lineHeight: 1.7 }, children: T("cierre.line") }),
+      ])
+      : null,
     ]),
     N("Box", "footer", { component: "footer", sx: { borderTop: 1, borderColor: "divider", py: 3, px: { xs: 2.5, sm: 4 } } }, [
       N("Box", "footer.inner", { sx: { maxWidth: 960, mx: "auto" } }, [
+        esIndex() ? N("Typography", "footer.line", { component: "p", color: "text.secondary", sx: { m: 0, mb: 0.75, fontSize: "0.78rem", fontWeight: 700, letterSpacing: "0.16em", textTransform: "uppercase" }, children: T("footer.line") }) : null,
         N("Typography", "footer.text", { variant: "body2", color: "text.secondary", children: T("footer.text") }),
       ]),
     ]),
@@ -304,7 +330,7 @@
     me: me,
     runtime: rt,
     gui: Object.assign({}, G, { registry: Object.assign({}, G.Registry, {
-      FullTrailerShell: FullTrailerShell, Code: Code, Note: Note, NavLinks: NavLinks, Step: Step, ViewCard: ViewCard,
+      FullTrailerShell: FullTrailerShell, Brand: Brand, Code: Code, Note: Note, NavLinks: NavLinks, Step: Step, ViewCard: ViewCard,
     }) }),
   };
 

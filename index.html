@@ -18,6 +18,13 @@
     html, body { margin: 0; } body { min-height: 100vh; }
     @media (max-width: 379px) { [data-gui-component="brand"] { zoom: 0.84; } }
     @media (max-width: 339px) { [data-gui-component="brand"] { zoom: 0.56; } }
+    /* In the hero the brand has the full width, so it keeps its size; the zoom is only for the TopBar slot. */
+    h1 [data-gui-component="brand"] { zoom: 1; }
+    /* Hero brand: large, scaled as a whole so the tractor and FULLTRAILER keep their approved fit. */
+    [data-hero-brand] [data-gui-component="brand"] { zoom: 2.6; }
+    @media (max-width: 899px) { [data-hero-brand] [data-gui-component="brand"] { zoom: 2.1; } }
+    @media (max-width: 599px) { [data-hero-brand] [data-gui-component="brand"] { zoom: 1.6; } }
+    @media (max-width: 359px) { [data-hero-brand] [data-gui-component="brand"] { zoom: 1.35; } }
   </style>
 </head>
 <body>

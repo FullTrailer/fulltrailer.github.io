@@ -25,12 +25,12 @@
     "FullTrailer",
     "FullTrailer");
   t("hero.line",
-    "Logística y mantenimiento de flota",
-    "Fleet logistics and maintenance",
-    "フリートの物流とメンテナンス");
+    "Llevar la logística hacia lo algorítmico.",
+    "Making Logistics Go Algorithmic.",
+    "物流を\nアルゴリズムへ\n運んでいく");
   t("hero.text",
     "Aplicación web para llevar el catálogo y la operación de una flota de carga: tractos, remolques, dollies, operadores, facturas y zonas de respuesta. Los datos viven en .me y se entra con una identidad .me.",
-    "A web app to manage the catalog and operation of a cargo fleet: tractors, trailers, dollies, drivers, invoices and response zones. The data lives in .me, and you sign in with a .me identity.",
+    "A web app to manage the operations of a cargo fleet: tractors, trailers, dollies, drivers, invoices, routes and more.",
     "貨物フリートのカタログと運用を管理するWebアプリです。トラクター、トレーラー、ドーリー、運転手、請求書、対応ゾーンを扱います。データは .me に保存され、.me のアイデンティティでログインします。");
   t("hero.links.app",
     "La app",
@@ -404,6 +404,14 @@
     "Los datos de tu flota no vienen con la app: se capturan en las vistas.",
     "Your fleet's data does not come with the app: it is entered in the views.",
     "フリートのデータはアプリに含まれていません。各ビューで入力します。");
+  t("cierre.line",
+    "Ir transformando el camino del transporte en algoritmo.",
+    "Turning the road of transport into algorithm.",
+    "運ぶ道を\nアルゴリズムに\n変えてゆく");
+  t("footer.line",
+    "Logística inteligente",
+    "Smart logistics",
+    "スマート物流");
   t("footer.text",
     "FullTrailer · Veracruz, México · Hecho sobre .me (neurons.me)",
     "FullTrailer · Veracruz, México · Built on .me (neurons.me)",
